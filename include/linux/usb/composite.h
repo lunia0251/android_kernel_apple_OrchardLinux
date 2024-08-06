@@ -28,6 +28,7 @@
 #include <linux/usb/webusb.h>
 #include <linux/log2.h>
 #include <linux/configfs.h>
+#include <linux/usb/android_configfs_uevent.h>
 
 /*
  * USB function drivers should return USB_GADGET_DELAYED_STATUS if they
@@ -502,6 +503,8 @@ struct usb_composite_dev {
 	/* current allowed by the configuration state, and an Apple host grant */
 	unsigned int			vbus_draw_ma;
 	int				apple_extra_ma;
+
+	struct android_uevent_opts	android_opts;
 
 	/* public: */
 	unsigned int			setup_pending:1;
