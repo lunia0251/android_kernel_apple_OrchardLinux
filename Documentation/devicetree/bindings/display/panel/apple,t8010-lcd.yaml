@@ -31,6 +31,12 @@ properties:
 
   backlight: true
 
+  apple,no-soft-sleep:
+    type: boolean
+    description:
+      The panel shows no video again after a DCS sleep in. Blanking then
+      only turns the backlight off and leaves the panel running.
+
 required:
   - compatible
   - reg
