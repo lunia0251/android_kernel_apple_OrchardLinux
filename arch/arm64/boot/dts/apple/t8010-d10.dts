@@ -78,3 +78,8 @@
 &isp {
 	apple,platform-id = <0x90>;
 };
+
+/* This unit's panel shows no video again after a DCS sleep in. */
+&lcd {
+	apple,no-soft-sleep;
+};
