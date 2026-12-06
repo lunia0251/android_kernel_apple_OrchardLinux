@@ -36,6 +36,7 @@ struct t8010_lcd {
 	struct device *dev;
 	void __iomem *dsi;
 	bool asleep;
+	bool soft_sleep;
 };
 
 static int t8010_lcd_dcs(struct t8010_lcd *lcd, u8 cmd)
@@ -56,6 +57,14 @@ static int t8010_lcd_disable(struct drm_panel *panel)
 	struct t8010_lcd *lcd = container_of(panel, struct t8010_lcd, panel);
 
 	if (lcd->asleep)
+		return 0;
+	/*
+	 * Some panels (seen on an iPhone 7, D10) never show video again after
+	 * a soft sleep in, whatever wakes them; iOS never wakes from one either
+	 * and power cycles the panel instead. Without that sequence, leave the
+	 * panel running: drm_panel_disable() already turned the backlight off.
+	 */
+	if (!lcd->soft_sleep)
 		return 0;
 	t8010_lcd_dcs(lcd, MIPI_DCS_SET_DISPLAY_OFF);
 	t8010_lcd_dcs(lcd, MIPI_DCS_ENTER_SLEEP_MODE);
@@ -95,6 +104,7 @@ static int t8010_lcd_probe(struct platform_device *pdev)
 	if (IS_ERR(lcd))
 		return PTR_ERR(lcd);
 	lcd->dev = dev;
+	lcd->soft_sleep = !of_property_read_bool(dev->of_node, "apple,no-soft-sleep");
 
 	/* The DSI host is iBoot's, and shared: map it without claiming it. */
 	res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
